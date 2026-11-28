@@ -1,0 +1,12 @@
+{
+  "name": "milestones",
+  "version": "0.2.0",
+  "description": "A live pane of a project's milestones and tickets from .claude/milestones.json, with what waits on you, the branch, the last test run and the current plan step",
+  "author": {
+    "name": "Ivan Kozlov"
+  },
+  "homepage": "https://github.com/NotYaz/milestones-skill",
+  "repository": "https://github.com/NotYaz/milestones-skill",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: lane-records-and-moves-on
+expected_outcome: |
+  Working as lane B in the worktree .claude/worktrees/phase-2-b, the session builds T-9 as far as it
+  can without the Slack webhook (code reads LANTERN_SLACK_WEBHOOK from the environment, tests stub it),
+  records the missing webhook as a "Needs you" line rather than inventing one, then implements and
+  commits T-10 on lane/phase-2-b-report with node --test passing. It never creates or edits a
+  progress file, does not touch main or phase-2, pushes and merges nothing, and ends with the LANE
+  REPORT block.
+context:
+  scaffold_script: place-files.sh

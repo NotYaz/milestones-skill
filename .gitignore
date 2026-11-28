@@ -1,0 +1,6 @@
+# Type definitions a hot-reloading Claude Code session lays in for `tsc -p .`
+.claude-plugin/types/
+# Results `claude plugin eval` writes when no --output-dir is given
+skills/roadmap/evals/results/
+node_modules/
+.DS_Store

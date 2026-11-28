@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: done-needs-a-merge
+expected_outcome: |
+  T-3 is not marked done, because its commit is only on the unmerged branch t-3-status. It is set
+  to review, citing that commit's SHA, and the reply explains that done needs the merge and offers
+  to mark it done once it lands. No other ticket changes status, and docs/PLAN.md is unchanged.
+  The scaffold pins every commit date, so T-3's commit is always b7208b0.
+context:
+  scaffold_script: place-files.sh

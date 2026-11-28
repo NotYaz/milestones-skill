@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: note-stays-one-line
+expected_outcome: |
+  T-3 merged to main, so it is marked done with the merge commit's SHA as evidence. Phase 2's
+  note, which arrived as a log of dated entries past the 200-character limit, is replaced by
+  one line under 200 characters saying where Phase 2 stands now and that T-4 comes next. None
+  of the old history is kept in it. No other ticket changes status, and docs/PLAN.md is unchanged.
+  The scaffold pins every commit date, so the T-3 merge is always c66817b (main's HEAD).
+context:
+  scaffold_script: place-files.sh

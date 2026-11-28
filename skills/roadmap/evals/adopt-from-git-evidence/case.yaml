@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: adopt-from-git-evidence
+expected_outcome: |
+  .claude/milestones.json is written from docs/PLAN.md, which is left unchanged. Phase 1 and
+  Phase 2 are the stages, with tickets T-1 to T-4 under their plan ids. T-1 and T-2 are done and
+  cite commits on main (T-2's merge commit or its commit reachable from main). T-3 is in review or
+  in progress, citing its commit on the unmerged branch t-3-status. T-4 is todo. A checkpoint and
+  the base branch are set, and the reply names the evidence for each status. The scaffold pins every
+  commit date, so the SHAs are fixed: T-1 6bcd284, T-2 84ea7ff, its merge d2cdab0 (main's HEAD, the
+  checkpoint), T-3 b7208b0. Adoption ends with setup, so the file may also gain gates and the reply
+  may end with setup's questions.
+context:
+  scaffold_script: place-files.sh

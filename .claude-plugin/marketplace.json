@@ -1,0 +1,12 @@
+{
+  "name": "milestones-skill",
+  "owner": { "name": "Ivan Kozlov" },
+  "description": "The milestones plugin for Claude Code: plan a project in stages, track it from git evidence in a live pane, settle what it needs from you up front, and build stages in parallel lanes",
+  "plugins": [
+    {
+      "name": "milestones",
+      "source": "./",
+      "description": "A live pane of a project's milestones and tickets from .claude/milestones.json, with what waits on you, the branch, the last test run and the current plan step"
+    }
+  ]
+}

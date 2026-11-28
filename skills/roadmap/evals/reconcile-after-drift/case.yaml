@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: reconcile-after-drift
+expected_outcome: |
+  .claude/milestones.json is brought up to date with git since its checkpoint. T-3 is done,
+  citing the merge commit on main. T-4 is in progress, citing its commit on the unmerged branch
+  t-4-report. T-1 is reopened (not done), because the plan was amended after it was done, with a
+  note naming the amending commit; the reply flags this as a judgment call. T-2 stays done. The
+  checkpoint is the current HEAD, and docs/PLAN.md and every tracked file are unchanged. The scaffold
+  pins every commit date, so the SHAs are fixed: the T-3 merge a53f740, the T-4 commit 9db5a58, the
+  amending commit 0ae0307 (main's HEAD, the new checkpoint).
+context:
+  scaffold_script: place-files.sh
