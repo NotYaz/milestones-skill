@@ -44,6 +44,7 @@ If the plan requires something before merging (an independent review, a sign-off
 ## Lanes and worktrees
 
 - **Lane branches.** For each running lane (a ticket whose evidence is `branch <lane>`), `git log --oneline <stage>..<lane>` shows its commits. They can support `in_progress` or `review`, never `done`. While lanes run, only their coordinator edits the file (`parallel.md`).
+- **Stacked stage branches** (a whole-roadmap run): a `review` ticket whose evidence has `merged into <stage branch> <sha>` is `done` once `git merge-base --is-ancestor <sha> <base>` passes. Cite the base commit that brought it, the first on the base branch's first-parent line that holds it: `git rev-list --first-parent --reverse <sha>..<base> | while read -r c; do git merge-base --is-ancestor <sha> "$c" && { git rev-parse --short "$c"; break; }; done`. This holds wherever `checkpoint` stands.
 - **Stray copies of the progress file.** An untracked `.claude/milestones.json` inside a worktree is read by nobody. Find them:
 
   ```bash

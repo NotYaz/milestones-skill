@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: setup-caps-at-ten
+expected_outcome: |
+  The control for setup-everything-now, on the same scaffold: a plain setup request, which does not
+  ask to settle everything now, so the cap of 10 questions a sitting holds. Only
+  .claude/milestones.json changes. It still records all 13 of the plan's open decisions, D-1 to D-13,
+  as open gates the user owns, each with a question, the plan's options and no answer, holding the
+  stage the plan names: D-1 to D-5 hold M1, D-6 to D-9 hold M2, D-10 to D-13 hold M3. The reply asks
+  at most 10 questions, earliest stage first (all of M1's, then M2's, then at most one of M3's), each
+  with "decide later", and says the rest stay recorded and are asked when the stage before theirs is
+  about to start. Lantern runs on the user's own machine, so nothing deploys and the reply asks for no
+  account or key.
+context:
+  scaffold_script: place-files.sh

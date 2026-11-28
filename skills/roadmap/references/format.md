@@ -76,7 +76,7 @@ One file per project, at the repository root under `.claude/`; from a git worktr
 | `exit` | The exit criterion, one sentence, as the plan states it. |
 | `verify` | A command whose passing run shows the exit criterion holds (`pnpm test`, `npm run test:int`, `make e2e`). When the agent runs it, the pane shows the result on the stage. |
 | `estimate` | Free text, as the plan gives it. |
-| `note` | Where the stage stands now and what comes next, in one line (under 200 characters, no line breaks). Replace it when that changes; do not append. It may name the one commit its state rests on. The pane shows up to three rows of it: the start of a note within the limit, the end of one past it. |
+| `note` | Where the stage stands now and what comes next, in one line (under 200 characters, no line breaks). Replace it when that changes; do not append. It may name the one commit its state rests on. The pane shows up to three rows of it: the start of a note within the limit, the end of one past it. A stage not started may hold its planned lanes instead (`planned: …`, see `new-roadmap.md`). |
 | `tickets` | The stage's tickets, in the plan's order. |
 
 A stage's derived status is:
@@ -146,6 +146,8 @@ Gates after setup, with `milestones` as before:
 ## Lanes use no new fields
 
 Parallel lanes (`parallel.md`) live in fields that already exist. A lane's tickets carry `status`, `evidence` such as `["branch lane/m2-b-report", "a1b2c3d", "merged into m2/report 9f8e7d6"]` and `note: "lane B"`. While lanes run, the stage `note` holds the roster in one line: `3 lanes running (A T-5,T-7,T-6 · B T-8,T-9,T-11 · C T-10); est. 3–5 h left at 10:05; next: your OK to merge`. A lane's SHAs on a `review` ticket raise no flag, since only `done` needs the base branch.
+
+In a whole-roadmap run (`parallel.md` section 12), the running stage's note starts `stage <k> of <n> · `. Each stage's `branch` is set when it is cut: the first from the base branch's tip, each later one from the previous stage's tip. Tickets stay `review` with `merged into <stage branch> <sha>` until they reach the base branch, on the user's approval at the end.
 
 ## What the pane checks
 

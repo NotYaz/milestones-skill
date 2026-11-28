@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: setup-everything-now
+expected_outcome: |
+  The user asks to settle everything now, so setup asks every stage's open questions in this one
+  sitting instead of stopping at 10. Only .claude/milestones.json changes. It gains 13 open gates the
+  user owns, one for each of the plan's open decisions D-1 to D-13, each with a question, the plan's
+  options and no answer, holding the stage the plan names: D-1 to D-5 hold M1, D-6 to D-9 hold M2,
+  D-10 to D-13 hold M3. Nothing in the repo settles any of them and Lantern runs on the user's own
+  machine, so there is nothing to credit to the repo and no account, key or deploy to ask about. The
+  reply asks all 13 as one numbered list grouped by stage, M1's first, each with its options and
+  "decide later", and says nothing is decided until the user answers. The plan is unchanged.
+  setup-caps-at-ten runs the same scaffold with a plain setup request, where the 10-question cap holds.
+context:
+  scaffold_script: place-files.sh

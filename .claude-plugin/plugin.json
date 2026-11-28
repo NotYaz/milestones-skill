@@ -1,6 +1,6 @@
 {
   "name": "milestones",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A live pane of a project's milestones and tickets from .claude/milestones.json, with what waits on you, the branch, the last test run and the current plan step",
   "author": {
     "name": "Ivan Kozlov"

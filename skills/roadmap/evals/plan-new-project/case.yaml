@@ -3,11 +3,15 @@ name: plan-new-project
 expected_outcome: |
   A plan document at docs/ROADMAP.md with 3 to 8 ordered stages, each ending in
   something demonstrable with an observable exit criterion, tickets with ids, and gates with
-  owners; it carries no status. .claude/milestones.json mirrors it with every ticket todo, every
-  gate open (a to-do gate may be met by a check that passed), verify commands where a command can show the exit, and a checkpoint. The reply
+  owners; it carries no status. It has a How it runs table (a row per stage; an estimate with
+  lanes and one in one session; labelled a forecast), and its ticket tables have a Needs column.
+  .claude/milestones.json mirrors it with every ticket todo, every
+  gate open (a to-do gate may be met by a check that passed), verify commands where a command can show the exit, and a checkpoint,
+  and each stage's note holds its planned map in one line. The reply
   summarizes the stages and asks the user to confirm the order before work starts. The plan goes to
   docs/ROADMAP.md, new-roadmap.md's default for a repo with no docs convention. Writing a roadmap ends
   with setup, so the file may also gain gates with questions, options, checks or secrets, and the
-  reply may end with setup's questions.
+  reply may carry setup's questions. The reply ends with what comes next (answer the questions,
+  then a run plan and Go).
 context:
   scaffold_script: place-files.sh

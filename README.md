@@ -39,15 +39,16 @@ Claude Code asks before each edit under `.claude/`. At the first prompt, choose 
 
 **A new project**
 
-1. **Make a repo and add a short `CLAUDE.md`,** such as "Commit freely on your own branches. Merges into main need my OK. Never push." Claude, and any parallel sessions it starts, commit only as this file or your own words allow.
-2. **Describe the product and ask for a roadmap:** "Plan this as a roadmap, about 3 weeks." Claude writes the plan and the progress file, then asks what the work needs from you: decisions, accounts, keys.
+1. **Make a repo and add a short `CLAUDE.md`,** such as "Commit freely on your own branches. Merges into main need my OK. Never push." Claude, and any parallel sessions it starts, commit only as this file or your own words allow. To have Claude build while you're away, also add the Parallel lanes section it shows you, here or once in `~/.claude/CLAUDE.md`.
+2. **Describe the product and ask for a roadmap:** "Plan this as a roadmap, about 3 weeks." Claude writes the plan, with a "How it runs" table that shows which tickets run side by side and which go one by one, and both time estimates. Then it asks what the work needs from you: decisions, accounts, keys. Say "ask me everything now" to answer every stage's questions in one sitting.
 3. **Answer its questions in one line,** like `1a 2b 3 later`. Do your to-dos (accounts, sign-ins, keys in `.env`) in your own terminal, and add the permission lines it prints with `/permissions`.
-4. **Build:** "start M1". Claude checks the stage is ready, works through the tickets and puts the ticket id first in each commit message (`T-3: …`).
-5. **Merge each stage branch into `main`** when its work is in. Otherwise everything stays `review`.
+4. **Build.** In the desktop app, setup ends with a run plan: every stage, the sessions that build it, both estimates and where it stops. Type **Go**: the stages are built one after another by parallel sessions, each stage cut from the one before, and nothing reaches `main` until you approve the merges at the end. Or go stage by stage: "start M1". Claude checks the stage is ready, works through the tickets and puts the ticket id first in each commit message (`T-3: …`).
+5. **Merge into `main`** when the work is in: Claude's final report gives the merges in order and asks first. Until then everything stays `review`.
 
 **Going faster**
 
 - **Parallel lanes:** `/milestones lanes`, or "finish M2 with parallel sessions". You get one proposal with two time estimates, answer once, and the lanes start, each in its own worktree: the desktop app starts them for you; in the terminal Claude gives you one command per lane to run. Keep one coordinating session; only it updates the file.
+- **The whole roadmap on one Go:** after setup, one Go builds every remaining stage this way in the desktop app. It stops early only if a merge's tests or a stage's check fail, a session changes CLAUDE.md, settings or hooks, a stage no longer fits the plan, nothing left can move without you, or your usage runs high; and it stops after a stage it can't verify here (a sign-off, a live run, a pilot). Use auto mode for it, or each merge asks you.
 - **When you're away,** say so ("I'm offline until tonight"). Claude won't start lanes. It builds the most important lane itself, on its own branch, if your `CLAUDE.md` allows commits there, and leaves you the plan and one question.
 
 **Keeping it accurate**
@@ -92,13 +93,14 @@ Claude Code treats `.claude/` as a protected folder, and allow rules do not chan
 - adopt an existing project (map its plan, take each status from git evidence);
 - keep the file current, and reconcile it when it falls behind;
 - find what the work needs from you outside the code, ask you once, and check a stage is ready before it starts (setup);
-- split a stage into lanes that parallel sessions build in git worktrees, with estimates for one session and for N (parallel lanes).
+- split a stage into lanes that parallel sessions build in git worktrees, with estimates for one session and for N (parallel lanes);
+- build every remaining stage on one Go, each stage branch cut from the one before, with the merges into main left to you at the end.
 
-It is in `SKILL.md`, with `references/` for the file format, adoption, reconciling after drift, new roadmaps, setup and parallel lanes. `evals/` holds nine test cases in the `claude plugin eval` layout: adopting from git evidence, planning a new project, refusing to call unmerged work done, reconciling after drift, keeping a stage note to one line, asking the setup questions once when nobody answers, checking a stage's readiness before it starts, proposing lanes when nobody can answer, and a lane recording what it needs and moving on.
+It is in `SKILL.md`, with `references/` for the file format, adoption, reconciling after drift, new roadmaps, setup and parallel lanes. `evals/` holds twelve test cases in the `claude plugin eval` layout: adopting from git evidence, planning a new project, refusing to call unmerged work done, reconciling after drift, keeping a stage note to one line, asking the setup questions once when nobody answers, asking every question at once when asked to, keeping to ten questions otherwise, checking a stage's readiness before it starts, proposing lanes when nobody can answer, a lane recording what it needs and moving on, and a Go typed before any run plan, which gets the plan and starts nothing.
 
 ## What the work needs from you
 
-Most waits on a project are not code: a decision nobody asked for, an account nobody opened, a key nobody put in place. Setup finds them when a roadmap is written or adopted, or on `/milestones setup`. Claude skips what the repo already answers, records every open need as a gate you own, then asks you once: at most ten questions a sitting, earliest stage first, each with choices and "decide later". Your answers go in the file, dated. Before a stage starts, Claude runs the quiet checks of the gates that hold it (`fly auth whoami`, `grep -q '^FLY_API_TOKEN=.' .env`) and tells you what is still yours. It never asks for a secret's value (secrets are recorded by name), never opens an account, accepts terms or signs in for you, and never edits your permission settings, hooks or CLAUDE.md: it prints the rule lines and says where you add them.
+Most waits on a project are not code: a decision nobody asked for, an account nobody opened, a key nobody put in place. Setup finds them when a roadmap is written or adopted, or on `/milestones setup`. Claude skips what the repo already answers, records every open need as a gate you own, then asks you once: at most ten questions a sitting, earliest stage first, each with choices and "decide later", or every stage's questions at once when you ask to settle everything now or to run the whole roadmap. Your answers go in the file, dated. Before a stage starts, Claude runs the quiet checks of the gates that hold it (`fly auth whoami`, `grep -q '^FLY_API_TOKEN=.' .env`) and tells you what is still yours. It never asks for a secret's value (secrets are recorded by name), never opens an account, accepts terms or signs in for you, and never edits your permission settings, hooks or CLAUDE.md: it prints the rule lines and says where you add them.
 
 ## Finishing sooner with parallel lanes
 
@@ -125,7 +127,7 @@ Git is read with `GIT_OPTIONAL_LOCKS=0`, so polling never takes the index lock.
 - `claude plugin validate .`
 - `claude plugin test .`
 - `npx -p typescript tsc -p .` (first run `claude --plugin-dir .` once in the clone, which writes the types to `.claude-plugin/types/`; git ignores them)
-- `claude plugin eval skills/roadmap --scaffold --trust-plugin --allow-tools Bash Write Edit` runs the skill's nine test cases, each with and without the skill. Each run is a full Claude session on your own account, in don't-ask mode, and the cases' environment note assumes macOS with the Command Line Tools installed.
+- `claude plugin eval skills/roadmap --scaffold --trust-plugin --allow-tools Bash Write Edit` runs the skill's twelve test cases, each with and without the skill. Each run is a full Claude session on your own account, in don't-ask mode, and the cases' environment note assumes macOS with the Command Line Tools installed.
 
 This repository is its own marketplace (`.claude-plugin/marketplace.json`, the plugin at its root). To work on it, disable the installed copy and run `claude --plugin-dir <path to the clone>`; Claude Code reloads the mod when its files change. Bump `version` in `.claude-plugin/plugin.json` with each release, or users keep the old copy.
 
