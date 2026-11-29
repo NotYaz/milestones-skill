@@ -57,7 +57,7 @@ Claude Code asks before each edit under `.claude/`. At the first prompt, choose 
 - **`⧗N for you`** in the status line: something waits on you. Press **Answer questions** or **Check readiness** in the pane.
 - **`⟳N`:** the file is behind git. Press **Reconcile with git**, or run `/milestones reconcile`.
 - **Plan changes:** change the scope in the plan first, then ask Claude to mirror it.
-- **Updates:** run `/plugin marketplace update milestones-skill` (or turn on auto-update for it under Marketplaces in `/plugin`), then `/reload-plugins` in each open session.
+- **Updates:** Claude Code runs a copy of the plugin made at install time, so a new release needs two steps: `claude plugin marketplace update milestones-skill`, then `claude plugin update milestones@milestones-skill`. Then restart Claude, or run `/reload-plugins` in each open session. Until the marketplace is refreshed, the app's Update button reports the old version as the latest. Turning on auto-update for the marketplace under Marketplaces in `/plugin` does both steps for you.
 - **A project already under way:** `/milestones init` adopts it from its plan and its git history.
 
 ## What it reads
