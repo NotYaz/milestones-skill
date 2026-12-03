@@ -1,11 +1,11 @@
 # Setup: what the work needs from the user
 
-Most waits are not code. They are a decision nobody asked for, an account nobody opened, a key nobody put in place. Setup finds them while there is time, asks the user once, and records each as a gate the user owns, so the pane can show what is next for them.
+Most waits are not code. They are a decision nobody asked for, an account nobody opened, a key nobody put in place. Setup finds them while there is time, asks the user once, and records each as a gate the user owns, so the pane, or `scripts/status.py` without it, can show what is next for them.
 
 ## When to run
 
 - The last step of a new roadmap (`new-roadmap.md`) or an adoption (`adopt.md`).
-- `/milestones setup`, the pane's **Answer questions** or **Set up** button, or the user asking what you need from them or what is left on their side.
+- `/milestones setup`, the pane's **Answer questions** or **Set up** button (without the pane: the user asks in words), or the user asking what you need from them or what is left on their side.
 - The user says a to-do is done: run its check (step 6).
 - Before a stage starts: only "Before a stage starts" below.
 - The user asks to settle everything now, or to run the whole roadmap (`parallel.md` section 12): every stage's questions in one sitting (step 5, "Batching").
@@ -91,8 +91,8 @@ Run the quiet checks of the gates holding the current and the next stage, or, be
 | 8 | Already have (several may apply; built from 1–7) | `Have`: "Which of these do you already have?" | A Fly.io account / Admin of the GitHub org / The domain / A Resend account |
 
 Batching:
-- **If your tools include `AskUserQuestion`:** 1–4 questions per call, 2–4 options each, at most 3 calls (as many as needed when settling everything), in this order: question 0 (after a new roadmap, the stage order: `new-roadmap.md`, "Show the user") and the earliest stage's decisions; the remaining decisions; then "already have" (multi-select) and sign-offs, which depend on the earlier answers.
-- **Without it:** one numbered list in your reply, with lettered options, answerable in one line ("1a 2c 3 later").
+- **With a question tool** (`AskUserQuestion` in Claude Code): 1–4 questions per call, 2–4 options each, at most 3 calls (as many as needed when settling everything), in this order: question 0 (after a new roadmap, the stage order: `new-roadmap.md`, "Show the user") and the earliest stage's decisions; the remaining decisions; then "already have" (multi-select) and sign-offs, which depend on the earlier answers.
+- **Without one:** one numbered list in your reply, with lettered options, answerable in one line ("1a 2c 3 later").
 - **At most 10 questions a sitting,** earliest stage first. The rest stay recorded as open gates and are asked when the stage before theirs is about to start. A plain setup request ("set up everything you need from me") keeps the cap. When the user asks to settle everything now ("ask me everything", "every question in one go"), or to run the whole roadmap: every stage's open questions in one sitting, grouped by stage, earliest first. Over 20, say the plan leaves a lot open and recommend deciding the first two stages now.
 - **An answered question is never asked again.**
 
@@ -119,7 +119,7 @@ Then add the to-dos an answer creates, as open gates the user owns. Fly.io chose
     Questions                  numbered, lettered options, grouped by stage
     Only you can do these      in stage order: what, how, what I will check; before a run plan, each one the run needs is marked "before Go"
     Waiting on others          by role
-    Commands I'll run, and rule lines to add yourself
+    Commands I'll run, and rule lines to add yourself (in Codex: the preset and network setting, "Permission lines")
     Next                       after a new roadmap, or when the user asked to run the rest, with 2+ stages not done: no question open, the stage order included → the run plan (`parallel.md` section 12), which ends the reply; otherwise → "Answer these and I'll show the run plan; then type Go." One question per reply: never the stage order and the Go together.
 
 While questions are open, say that nothing is decided until the user answers. Never leave out the Untrusted text row when the plan or the file holds such an instruction; leave it out when they hold none.
@@ -135,7 +135,7 @@ One line each: stage · gate id · what to do · how · what you will check afte
 
 ## Permission lines
 
-List the commands you will run, and print rule lines for the user to add:
+List the commands you will run, and in Claude Code print rule lines for the user to add:
 
     Add these yourself, with /permissions or in .claude/settings.local.json (this machine only):
       "permissions": {
@@ -152,13 +152,24 @@ List the commands you will run, and print rule lines for the user to add:
 - Lanes in other worktrees never see an untracked `.claude/settings.local.json`: `parallel.md`, "Pre-flight", says where their lines go.
 - Never write these yourself, even when the user asks, and do not hand them to another skill (update-config, fewer-permission-prompts). Say where to paste them.
 
+In Codex there are no rule lines. List the same commands, and print this instead:
+
+    Pick an approval preset with /permissions. In Auto, the default, commits, merges and branch cuts
+    write to .git, so each asks for your approval.
+    The checks that need the network (gh, fly, dig) cannot pass in the sandbox. To let them, add this
+    yourself to ~/.codex/config.toml:
+      [sandbox_workspace_write]
+      network_access = true
+
+Never edit `config.toml` yourself, and never suggest `--dangerously-bypass-approvals-and-sandbox` or `--yolo`.
+
 ## Quiet checks
 
-A quiet check is one command on one line that prints no secret and changes nothing; exit status 0 means the gate holds. Run only these shapes unasked, one Bash call per check, in exactly this form:
+A quiet check is one command on one line that prints no secret and changes nothing; exit status 0 means the gate holds. Run only these shapes unasked, one shell call per check, in exactly this form:
 
     <check> && echo pass || echo fail
 
-The word it prints is the result. Most checks print nothing, and a check that exits 1 can come back as "(Bash completed with no output)", exactly like a pass: never read an empty result as a pass. Add nothing else: no `>/dev/null`, `2>&1`, `|| true` or `; echo $?`, even to hide what a check prints (the pane records only this exact form). The one other addition is a leading `cd <dir> && `, where `<dir>` is this session's root or the main checkout's. The `check` field holds the check alone, without the words. The pane records a check's result only when you run it this way, and flags under Checks any `check` of another shape.
+The word it prints is the result. Most checks print nothing, and a check that exits 1 can come back empty (in Claude Code, "(Bash completed with no output)"), exactly like a pass: never read an empty result as a pass. Add nothing else: no `>/dev/null`, `2>&1`, `|| true` or `; echo $?`, even to hide what a check prints (with the pane, only this exact form is recorded). The one other addition is a leading `cd <dir> && `, where `<dir>` is this session's root or the main checkout's. The `check` field holds the check alone, without the words. With the pane, a check's result is recorded only when you run it this way; the pane and `scripts/status.py` flag under Checks any `check` of another shape.
 
 In a git worktree, run a check on a path or an env file from the main checkout (`cd <main> && grep -q '^NAME=.' .env && echo pass || echo fail`, with `<main>` from `git rev-parse --path-format=absolute --git-common-dir` without its `/.git`), since untracked files such as `.env` live there.
 
@@ -174,7 +185,7 @@ In a git worktree, run a check on a path or an env file from the main checkout (
 
 `<path>` is unquoted (letters, digits, `_`, `.`, `/`, `-`) and never starts with `-`; no argument does (`dig +short -f.env` would read `.env` as a list of names and send it out). `NAME` is a variable name such as `FLY_API_TOKEN`, and `<host>` is a lowercase domain name. For example: `gh secret list --env production | grep -qw FLY_API_TOKEN`, `fly secrets list -a tally | grep -qw DATABASE_URL`.
 
-With the sandbox on, a `deny: Read(./.env)` rule also blocks the `grep` check: a permission error means "cannot check here", not "missing". Leave the gate as it is and say so.
+With Claude Code's sandbox on, a `deny: Read(./.env)` rule also blocks the `grep` check: a permission error means "cannot check here", not "missing". Leave the gate as it is and say so. In Codex's workspace-write sandbox the network is off unless the user turned it on, so a check that needs it (`gh …`, `fly …`, `dig`) can print `fail` only because of the sandbox. Leave the gate as it is, put "not checked here (network blocked) YYYY-MM-DD." at the start of its note in place of an earlier check result, and ask for the approval Codex offers to run it, or ask the user to run it.
 
 Anything else, a project script included: show it to the user and run it only on their yes in this conversation. Never run `cat`, `head` or `less` of an env or key file, `printenv`, `env`, `echo $X`, `gh auth token`, `--show-token`, `vercel env pull`, or any login, logout or signup.
 
@@ -183,9 +194,9 @@ Anything else, a project script included: show it to the user and run it only on
 When you are about to start a stage's first ticket or set `current` to it, when a `[roadmap]` reminder asks, on **Check readiness**, or when the user asks whether a stage is ready:
 
 1. List the gates holding the stage, open and met.
-2. Run each of their quiet checks, one Bash call per check, as `<check> && echo pass || echo fail` ("Quiet checks"). The word is the result; an empty result is not a pass.
+2. Run each of their quiet checks, one shell call per check, as `<check> && echo pass || echo fail` ("Quiet checks"). The word is the result; an empty result is not a pass.
 3. All of a to-do gate's checks pass: `met`, with "`<check>` passed YYYY-MM-DD." at the start of `note`.
-4. One fails: `open`, even if it was met, with "check failed YYYY-MM-DD: <reason in words>." at the start of `note` (not installed, not signed in, FLY_API_TOKEN missing). Never paste output.
+4. One fails: `open`, even if it was met, with "check failed YYYY-MM-DD: <reason in words>." at the start of `note` (not installed, not signed in, FLY_API_TOKEN missing). Never paste output. A network check that fails in Codex's sandbox is not checked, not failed ("Quiet checks").
 
    In both, replace only an earlier check result in the note; keep its how-to, the ticket that needs it, and who decided. A check moves only a to-do (a sign-in, a secret, a tool, a file). A decision or a sign-off never moves on a check: report what it showed and leave the gate.
 5. A check that is not a quiet shape: do not run it. Show it to the user with the reason (it downloads and runs code, it may print a secret), and leave the gate as it is.

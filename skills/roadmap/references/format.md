@@ -1,6 +1,6 @@
 # The progress file: `.claude/milestones.json`
 
-One file per project, at the repository root under `.claude/`; from a git worktree, it is still the main checkout's file. The pane rereads it within a few seconds of any change. Every field except `version` and `milestones` is optional. Unknown fields are ignored, so you can add your own.
+One file per project, at the repository root under `.claude/`; from a git worktree, it is still the main checkout's file. The pane rereads it within a few seconds of any change; without the pane, `scripts/status.py` reads the same fields the same way (`hosts.md`). Every field except `version` and `milestones` is optional. Unknown fields are ignored, so you can add your own.
 
 ## A complete example
 
@@ -112,7 +112,7 @@ A stage's derived status is:
 | `check` | A quiet command, or a list of them, whose exit status 0 shows the gate holds now; all must pass. Only the shapes in `setup.md`, "Quiet checks". |
 | `secrets` | The **names** of the secrets the gate puts in place (`FLY_API_TOKEN`), each matching `^[A-Z][A-Z0-9_]{0,63}$`. Never a value. Where they live goes in the title, one gate per place. |
 
-A gate's `check` is run by Claude, never by the pane; the pane records only whether it passed, for this session.
+A gate's `check` is run by the agent, never by the pane or `scripts/status.py`; the pane records only whether it passed, for this session.
 
 Gates after setup, with `milestones` as before:
 
@@ -150,6 +150,8 @@ Parallel lanes (`parallel.md`) live in fields that already exist. A lane's ticke
 In a whole-roadmap run (`parallel.md` section 12), the running stage's note starts `stage <k> of <n> · `. Each stage's `branch` is set when it is cut: the first from the base branch's tip, each later one from the previous stage's tip. Tickets stay `review` with `merged into <stage branch> <sha>` until they reach the base branch, on the user's approval at the end.
 
 ## What the pane checks
+
+Without the pane, `scripts/status.py` makes its checks from the same fields and prints them under `Checks:` (`hosts.md`). One difference: in a worktree it reads the main checkout's file even when the worktree tracks its own copy.
 
 - Each SHA cited by a ticket in `review` or `done` is resolved with `git cat-file`. For a done ticket, `git merge-base --is-ancestor` then checks that the commit is on `base`.
 - `git rev-list --count <checkpoint>..HEAD` gives the commits since the last reconcile.

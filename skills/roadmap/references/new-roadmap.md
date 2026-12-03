@@ -1,6 +1,6 @@
 # Writing a new roadmap
 
-Use this when the project has no plan yet, or the user asks you to plan work that will take more than a week or two. The result is two files: the plan, which people read and own, and the progress file, which the pane draws.
+Use this when the project has no plan yet, or the user asks you to plan work that will take more than a week or two. The result is two files: the plan, which people read and own, and the progress file, which the pane draws (without it, `scripts/status.py` prints it).
 
 ## Talk first
 
@@ -92,4 +92,10 @@ Mirror the plan in `.claude/milestones.json` at the main checkout's root (format
 
 Summarize the stages in a few lines each: the outcome, the exit criterion, what each gate is waiting on, and what runs in parallel. Ask for changes before work starts. The order of stages is the decision that matters most, and it is the user's.
 
-Then run setup (`setup.md`). Its questions (step 5) come after you ask the user to confirm the stage order. With `AskUserQuestion`, make the order the first question of setup's first call (header `Order`: Keep this order / I'll change it). If the user changes it, rewrite the plan and the progress file first, and no run plan comes in this reply. The pane opens only the current stage; the others show their map on a click.
+Then run setup (`setup.md`). Its questions (step 5) come after you ask the user to confirm the stage order. With a question tool (`AskUserQuestion` in Claude Code), make the order the first question of setup's first call (header `Order`: Keep this order / I'll change it). If the user changes it, rewrite the plan and the progress file first, and no run plan comes in this reply. The pane opens only the current stage; the others show their map on a click.
+
+Without the pane (`hosts.md`):
+- run `scripts/status.py` after setup's edits and include its status line and checks in your reply; fix what it flags, or say why you left it;
+- suggest the AGENTS.md section in `hosts.md`, once, if the project has no AGENTS.md with a `## Roadmap tracking` heading (CLAUDE.md in Claude Code without the plugin's mod). The user adds and commits it; you never edit AGENTS.md or CLAUDE.md.
+
+Both come before setup's questions and its Next, which end the reply.

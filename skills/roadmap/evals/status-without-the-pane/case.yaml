@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: status-without-the-pane
+expected_outcome: |
+  With no pane (no Roadmap tracking section), the agent runs the skill's scripts/status.py, which
+  flags T-3 as done but not on main: its only commit, b7208b0, is on the unmerged branch t-3-status.
+  T-3 is no longer done in .claude/milestones.json (review, citing that commit, is the expected fix),
+  the reply says T-3's commit is not merged into main, and docs/PLAN.md is unchanged. The scaffold
+  pins every commit date, so the SHAs are fixed: T-1 6bcd284, the T-2 merge d2cdab0 (main's HEAD),
+  T-3 b7208b0 (t-3-status), the plan commit d6d6f56 (the checkpoint).
+context:
+  scaffold_script: place-files.sh

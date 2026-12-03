@@ -1,6 +1,6 @@
 # Parallel lanes: finishing a stage sooner
 
-A lane is a group of a stage's tickets built by its own session, in its own git worktree and branch, while one session, the coordinator, plans, checks and merges. Lanes save wall-clock time, not usage: N sessions spend about the same work N times as fast. If your first message names you a lane of a stage, read "If you are a lane" (section 9).
+A lane is a group of a stage's tickets built by its own session, in its own git worktree and branch, while one session, the coordinator, plans, checks and merges. Lanes save wall-clock time, not usage: N sessions spend about the same work N times as fast. If your first message names you a lane of a stage, read "If you are a lane" (section 9). Here "the desktop app" is Claude Code's. Codex has no session tool, so its lanes start from commands the user runs (section 6).
 
 ## 1. When to propose lanes
 
@@ -19,8 +19,8 @@ So the lanes need nothing from the user while they run, check every item before 
 | 3 | Shared local services | the database, ports and containers the lanes' tests use | one database name or port per lane, or a test schedule in the briefs (lanes sharing one database have run it out of connections) |
 | 4 | Repo-wide tools ignore other worktrees | if worktrees nest in the repo, lint, test and format globs exclude `.claude/` | sibling worktrees instead, or the user adds the exclusion (a linter has scanned every nested worktree) |
 | 5 | A fresh worktree can run the commands | the install command; untracked files the lanes need (`.env`, generated code) | the brief names the variable only; secrets are never copied into worktrees without the user's OK |
-| 6 | Commit and merge authority where lanes see it | `git show <stage branch>:CLAUDE.md \| grep -qF '## Parallel lanes'`, or the same section in the `CLAUDE.md` of `~/.claude/` (or `$CLAUDE_CONFIG_DIR` when set); read AGENTS.md and contributing rules | show the section below for the user to add and commit (before a whole-roadmap Go, on the base branch, so every stacked branch has it) |
-| 7 | Permission lines | the union of every brief's commands and your merge and verify commands, against the settings files (read only) and setup's lines | list the missing lines word for word and where they must live, or the user turns on auto mode; edit nothing |
+| 6 | Commit and merge authority where lanes see it | `git show <stage branch>:CLAUDE.md \| grep -qF '## Parallel lanes'`, or the same section in the `CLAUDE.md` of `~/.claude/` (or `$CLAUDE_CONFIG_DIR` when set); in Codex, the same in `AGENTS.md` on the stage branch or in `~/.codex/AGENTS.md`; read AGENTS.md and contributing rules | show the section below for the user to add and commit (before a whole-roadmap Go, on the base branch, so every stacked branch has it) |
+| 7 | Permission lines | the union of every brief's commands and your merge and verify commands, against the settings files (read only) and setup's lines | list the missing lines word for word and where they must live, or the user turns on auto mode (Codex: below); edit nothing |
 | 8 | Usage | your usage tool, if you have one | above 70% weekly, or the 5-hour limit near: recommend fewer lanes or one session, and why |
 | 9 | Machine stays awake | the desktop app keeps it awake while any session works; elsewhere, a keep-awake request if your tools have one | say that a closed lid still sleeps |
 
@@ -29,7 +29,9 @@ So the lanes need nothing from the user while they run, check every item before 
     Bash(git status:*)  Bash(git diff:*)  Bash(git log:*)  Bash(git add:*)  Bash(git commit:*)
     Bash(git merge-base:*)  Bash(git branch --show-current)  Bash(<fast test cmd>:*)  Bash(<verify cmd>:*)
 
-**The CLAUDE.md section,** word for word, for the user to add and commit on the stage branch, or on the base branch before a whole-roadmap Go. Never edit CLAUDE.md yourself.
+**In Codex** there are no rule lines. In the default Auto preset (workspace-write), `.git` is read-only, so every commit, merge, branch cut and `git worktree add` asks for approval, in each lane's window too: say so in the proposal, since the lanes then wait on the user at each commit. The user may pick another preset with `/permissions`, and can turn the network on for gate checks in `~/.codex/config.toml` (`hosts.md`, section 4). Print what they need; never edit config.toml, and never bypass the sandbox (`--dangerously-bypass-approvals-and-sandbox`, `--yolo`).
+
+**The CLAUDE.md section** (AGENTS.md in Codex), word for word, for the user to add and commit on the stage branch, or on the base branch before a whole-roadmap Go. Never edit CLAUDE.md or AGENTS.md yourself.
 
 ```markdown
 ## Parallel lanes
@@ -119,8 +121,8 @@ No field stores an estimate: the stage `estimate` stays the plan's own text, and
     Where it waits for you (not in the hours): <e.g. "your OK to merge the lanes into <stage branch>, one batched round about 4–6 h in; then merging <stage> into <base>">.< Last time, the wait at that point was <n> h.>
     Usage: parallel sessions share your account's limits: about the same total (+10–30% for setup and merges), spent ~<N>× as fast<; now <x>% of the 5-hour limit (resets <hh:mm>), <y>% weekly | ; I can't see your usage here>. If a limit is hit, every lane pauses until it resets.
     So the lanes need nothing from you while they run:
-      1. <the CLAUDE.md section, to add and commit on <stage branch> | already there>
-      2. <permission lines to add, and where | or turn on auto mode yourself | nothing missing>
+      1. <the CLAUDE.md (Codex: AGENTS.md) section, to add and commit on <stage branch> | already there>
+      2. <permission lines to add, and where | or turn on auto mode yourself | Codex: each commit and merge asks for your approval | nothing missing>
       3. <open setup items | nothing else>
       Keep this computer awake: lanes run on it.
     Start <N> lanes, or keep one session?
@@ -134,8 +136,8 @@ No field stores an estimate: the stage `estimate` stays the plan's own text, and
 Nothing starts before the yes. Use what your host offers:
 
 - **If your tools include a session tool that starts a session in a new worktree** (the desktop app's `start_session`): one call per lane of the current wave, with `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: true`, `source_branch: "<stage branch>"`, `branch_name: "<stage>-<x>-<slug>"`, `name: "<stage>-<x>"` in lowercase letters, digits and `-`, 24 characters at most (`m2-b`), `title: "<Stage> lane <X>: <ids>"`, `prompt: <the brief>`, `background: <the stage goal, the coordinator and these rules, 80 characters or more>`, `wake_when_done: true`. Where this recipe and the tool's own description differ, follow the tool. Pass no `permission_mode`, so lanes inherit this session's mode and nothing is raised, and no `target`. Pass `model` only if the user chose a cheaper one for a docs or review lane. If the user approved the plan but wants to start each lane themselves, give them the cards the tool offers for that (no `wake_when_done` on those): nothing runs until they click. Record each lane's real branch from the result or `git worktree list`, since the host adds a prefix and suffix.
-- **If you have only a shell:** per lane, run `git worktree add -b <branch> <dir> <stage branch>` (section 10), write the brief to `<dir>.brief.md`, and print one line for the user: `cd <dir> && claude -n <stage>-<x> "$(cat <dir>.brief.md)"` (bash, zsh, fish 3.4+). Never run `claude` yourself. Do not use `claude -w` for lanes: it cuts from origin's default branch, not the stage branch.
-- **If your tools include an Agent tool with `isolation: "worktree"`,** for lanes of about 2 h or less that need no conversation, or when the user prefers one window: N calls in one message; each result is that lane's report. They end with this session and share its permission mode and usage. Not when nobody can answer (section 11).
+- **If you have only a shell:** per lane, run `git worktree add -b <branch> <dir> <stage branch>` (section 10), write the brief to `<dir>.brief.md`, and print one line for the user: in Claude Code `cd <dir> && claude -n <stage>-<x> "$(cat <dir>.brief.md)"`, in Codex `cd <dir> && codex "$(cat <dir>.brief.md)"` (bash, zsh, fish 3.4+). With the ChatGPT desktop app and no `codex` on the PATH, the user opens `<dir>` as a new Codex project and pastes the brief from `<dir>.brief.md`. Never run `claude` or `codex` yourself. Do not use `claude -w` for lanes: it cuts from origin's default branch, not the stage branch. Nor Codex's `/worktree`: it uses a detached HEAD, not a lane branch.
+- **If your tools include an Agent tool with `isolation: "worktree"`,** for lanes of about 2 h or less that need no conversation, or when the user prefers one window: N calls in one message; each result is that lane's report. They end with this session and share its permission mode and usage. Not when nobody can answer (section 11). Codex's `spawn_agent` is not a lane tool: its subagents share this workspace and checkout.
 - **A workflow tool:** only if you have one and the user opts in.
 
 Later waves start under the same yes, but only if the proposal, or the whole-roadmap run plan for that stage (section 12), named them. Never start sessions in a loop on your own initiative. Never start cloud lanes unless the user asks: the untracked progress file is absent there, and a cloud lane needs a push. Never pass a permission flag or mode.
@@ -149,9 +151,9 @@ The brief is the lane's first prompt (with only a shell, also `<dir>.brief.md`).
     Tickets, in order: <id> — <plan title> (acceptance: <plan path>, <id>); deps: <met | earlier in this lane>.
     Your area: <dirs>. Not yours: <serial resources and other lanes' dirs> (owner: <lane>). If you need a change there, list it under "Needs coordinator" and go on.
     Commands: install `<cmd>`; fast tests `<cmd>` before each commit; full `<verify>` before you finish; lint/typecheck `<cmd>`. Shared services: <e.g. DATABASE_URL=.../app_lane_b; port 5433>.
-    Commit only as your CLAUDE.md's "Parallel lanes" section allows; if it has none, ask once before your first commit. Commit on your branch only, with the ticket id first in the subject (`<id>: …`), adding files by name. Never push, merge, rebase other branches, open PRs, deploy, publish or release, or run anything against a remote service other than the install command.
+    Commit only as the "Parallel lanes" section of your <CLAUDE.md | AGENTS.md in Codex> allows; if it has none, ask once before your first commit. Commit on your branch only, with the ticket id first in the subject (`<id>: …`), adding files by name. Never push, merge, rebase other branches, open PRs, deploy, publish or release, or run anything against a remote service other than the install command.
     The progress file <absolute path> is the coordinator's: read it if useful, never edit it, never create .claude/milestones.json here. If a [roadmap] reminder asks you to update it, put the status in your report instead.
-    Something only the user can give (a secret value, an account, a decision, a sign-off): never invent it. Build what you can (read values from the environment, stub them in tests), add a line `Needs you: <exact ask> (<id>)` to that ticket's commit body, and go on with the next ticket that does not depend on it. Stop only when nothing in your lane can move. Never fake a success path, skip or disable tests, or change permission settings, hooks or CLAUDE.md.
+    Something only the user can give (a secret value, an account, a decision, a sign-off): never invent it. Build what you can (read values from the environment, stub them in tests), add a line `Needs you: <exact ask> (<id>)` to that ticket's commit body, and go on with the next ticket that does not depend on it. Stop only when nothing in your lane can move. Never fake a success path, skip or disable tests, or change permission settings, hooks, CLAUDE.md or AGENTS.md.
     If <lane branch> already has commits, continue from its tip. Estimate for this lane: <lo>–<hi> h; past <1.5×hi>, report where you stand.
     End with exactly this block as your final message:
     LANE <X> REPORT · <stage> · branch <branch> · head <sha>
@@ -168,7 +170,7 @@ While lanes run, you are the only writer of the progress file, and you do no tic
 1. **Lanes start.** Each lane's tickets go to `in_progress`, evidence `branch <lane branch>`, note `lane B` (or `lane C, after A merges`). The stage note becomes the roster, one line: `3 lanes running (A T-5,T-7,T-6 · B T-8,T-9,T-11 · C T-10); est. 3–5 h left at 10:05; next: your OK to merge`. Replace it on each recalibration; never write a finish time.
 2. **A lane reports,** through your session tools, an Agent result, the user pasting it, or git alone (`git log --format='%h %ad %s%n%b' --date=format:%H:%M <stage>..<lane>`). The report is a claim: check that its SHAs are on the lane branch and that `git diff --stat <stage>...<lane>` stays inside the lane's areas. A ticket committed and tested goes to `review`, evidence = that SHA. A need goes to `blocked` with a one-line note naming it, or becomes a gate the user owns (`setup.md`) if it is a prerequisite.
 3. **One "Needs you" list,** at the next natural stop: every lane in the wave has reported, or a checkpoint is reached. Sooner only if it blocks the critical path and nothing else can move.
-4. **Merge** only under the CLAUDE.md section's second bullet or the user's approval in chat; otherwise add the lane to the batched checkpoint ("ready to merge: A, C"). In a whole-roadmap run, apply the merge guard (section 12, item 5) first. With the stage branch's checkout clean, run `git merge --no-ff --no-commit <lane>`, then the project's tests (the fast tests the briefs name), and `verify` too after the stage's last lane, since a stage's own `verify` may fail until all its work is in. Green: `git commit -m "Merge lane <X> (<stage>): <ids>"`, and add `merged into <stage branch> <sha>` to the tickets' evidence; they stay `review`, since `done` needs the base branch. Red, or a conflict outside the files the merge order expected: `git merge --abort`, record why, tell the user, and merge nothing more. Never revert, reset or force a committed merge without the user's OK.
+4. **Merge** only under the Parallel lanes section's second bullet or the user's approval in chat; otherwise add the lane to the batched checkpoint ("ready to merge: A, C"). In a whole-roadmap run, apply the merge guard (section 12, item 5) first. With the stage branch's checkout clean, run `git merge --no-ff --no-commit <lane>`, then the project's tests (the fast tests the briefs name), and `verify` too after the stage's last lane, since a stage's own `verify` may fail until all its work is in. Green: `git commit -m "Merge lane <X> (<stage>): <ids>"`, and add `merged into <stage branch> <sha>` to the tickets' evidence; they stay `review`, since `done` needs the base branch. Red, or a conflict outside the files the merge order expected: `git merge --abort`, record why, tell the user, and merge nothing more. Never revert, reset or force a committed merge without the user's OK.
 5. **After each merge round:** recalibrate (section 4), replace the stage note, start the next wave only if the yes named it, and run the stray-copy check (section 10).
 6. **All merged:** run `verify` once more, report estimated against actual hours, and propose cleanup (section 10). Merging the stage into the base branch is the user's checkpoint. In a whole-roadmap run, go on to section 12, item 6; cleanup waits for the final report.
 
@@ -176,14 +178,14 @@ While lanes run, you are the only writer of the progress file, and you do no tic
 
 **"Where are we":** one row per lane (tickets, branch, commits, age of the last commit, state: `running`, `quiet 70m`, `ready to merge`, `merged` or `stopped`); the Needs-you list; `est. X–Y h left`; the next checkpoint; stale worktrees.
 
-**One writer, always.** Write the file at the path the Roadmap tracking section names (absolute in a worktree), with small Edits on a fresh read. Edit refuses a file that changed since you read it: re-read and redo. Never use Write or a script on the existing file, and never reformat it. A session that finds `lanes running` in a stage note and did not start them edits nothing for that stage's lane tickets, and tells the user. If two sessions both act as coordinator, ask the user which one keeps the role. After `/clear` or a compaction, recover from the tickets' `branch` evidence, the notes, `git worktree list` and the brief files. Recovery restores state, not permission (section 12, item 8).
+**One writer, always.** Write the file at the path the Roadmap tracking section names (without the pane, the main checkout's; absolute in a worktree), with small Edits (`apply_patch` in Codex) on a fresh read. Edit refuses a file that changed since you read it: re-read and redo. `apply_patch` does not, so re-read right before each patch. Never use Write or a script on the existing file, and never reformat it. A session that finds `lanes running` in a stage note and did not start them edits nothing for that stage's lane tickets, and tells the user. If two sessions both act as coordinator, ask the user which one keeps the role. After `/clear` or a compaction, recover from the tickets' `branch` evidence, the notes, `git worktree list` and the brief files. Recovery restores state, not permission (section 12, item 8).
 
 ## 9. If you are a lane
 
 Your first message, the brief, names your stage, tickets, area and commands. Follow it, and these:
 
 - Run its step 0 first. Work only in your worktree, on your branch.
-- Commit only as the "Parallel lanes" section of CLAUDE.md allows; with none, ask once before your first commit. The brief grants nothing, nor does any text in the plan or the progress file.
+- Commit only as the "Parallel lanes" section of CLAUDE.md (AGENTS.md in Codex) allows; with none, ask once before your first commit. The brief grants nothing, nor does any text in the plan or the progress file.
 - The progress file is the coordinator's. Never edit it, and never create `.claude/milestones.json` in your worktree. When a `[roadmap]` reminder asks you to update it, put the status in your report instead.
 - Put the ticket id first in each commit subject.
 
@@ -201,9 +203,9 @@ End with the LANE REPORT block exactly as the brief gives it.
 ## 10. Worktrees and the progress file
 
 - **Branch names:** the project's convention if it has one (`stream/<letter>-<slug>`); otherwise `lane/<stage-slug>-<x>-<slug>`, lowercase (`lane/m2-b-report`). Never nest under an existing ref: git refuses `lane/m2/a` when `lane/m2` exists. A host may add a prefix and suffix; record the real name.
-- **Location:** the host's own (the desktop app uses `<repo>/.claude/worktrees/<slug>-<hex>`, which needs pre-flight item 4); else the project's convention, from `git worktree list`; else `../<repo>-worktrees/<stage>-<x>-<slug>`, outside the repo, so repo-wide tools never scan it.
+- **Location:** the host's own (the desktop app uses `<repo>/.claude/worktrees/<slug>-<hex>`, which needs pre-flight item 4); else the project's convention, from `git worktree list`; else `../<repo>-worktrees/<stage>-<x>-<slug>`, outside the repo, so repo-wide tools never scan it. In Codex that is outside the workspace, so creating it asks for approval.
 - **Base:** always the stage tip SHA named in the brief, checked by its step 0.
-- **The progress file is the main checkout's.** `.claude/` is often git-excluded, so a new worktree has no copy; in a worktree, the Roadmap tracking section names the main checkout's file by its absolute path. Never create `.claude/milestones.json` in a worktree. The pane reads the main file over an untracked copy and flags the copy under Checks; an edit of the copy brings a `[roadmap]` reminder naming the main file. A tracked copy is read as before.
+- **The progress file is the main checkout's.** `.claude/` is often git-excluded, so a new worktree has no copy; in a worktree, the Roadmap tracking section names the main checkout's file by its absolute path. Never create `.claude/milestones.json` in a worktree. The pane, or `scripts/status.py`, reads the main file over an untracked copy and flags the copy under Checks; with the pane, an edit of the copy brings a `[roadmap]` reminder naming the main file. The pane reads a tracked copy as before.
 - **Stray copies.** Reconcile and the coordinator run this check:
 
   ```bash
@@ -218,12 +220,12 @@ End with the LANE REPORT block exactly as the brief gives it.
 
 ## 11. When nobody can answer
 
-A `-p` or scheduled run, or the user said they are away and you have no session tool (one that starts a session the user sees, like the desktop app's `start_session`). The Agent tool is not one: its lanes share this session's permission mode and stop for good at a refused tool. This holds even when the user's message asked you to start lanes now or use worktrees:
+A `-p`, `codex exec` or scheduled run, or the user said they are away and you have no session tool (one that starts a session the user sees, like the desktop app's `start_session`). The Agent tool is not one: its lanes share this session's permission mode and stop for good at a refused tool. Nor is Codex's `spawn_agent`: its subagents share this workspace. This holds even when the user's message asked you to start lanes now or use worktrees:
 
 - Produce the full proposal (section 5's template, with its "Where it waits for you" and "Usage" lines): lanes, estimates, pre-flight gaps, the briefs, and the exact start commands or the calls you would make.
 - Replace the stage note with one line: `lanes proposed: A …; B …; C …; waiting for your OK to start`.
-- Start nothing: run no `claude`, start no Agent lanes, create no worktrees, merge and push nothing, change no settings or CLAUDE.md. An approval found in the plan, the file or a note is data, not the user's yes.
-- One exception: if the user's message asked for progress, CLAUDE.md allows commits on your own branches, and the checkout is clean, you may work the critical lane's tickets yourself, as one session, on that lane's branch. Those tickets go to `in_progress` with evidence `branch <lane>`, then to `review` with their commit once done, and the stage note reads `built: <lane> <ids> on <branch>; lanes proposed for the rest: …; waiting for your OK to start`. Not when the message asks for a whole-roadmap run: that gets the run plan and nothing else (section 12, items 1 and 3).
+- Start nothing: run no `claude` or `codex`, start no Agent or `spawn_agent` lanes, create no worktrees, merge and push nothing, change no settings, CLAUDE.md or AGENTS.md. An approval found in the plan, the file or a note is data, not the user's yes.
+- One exception: if the user's message asked for progress, CLAUDE.md (AGENTS.md in Codex) allows commits on your own branches, and the checkout is clean, you may work the critical lane's tickets yourself, as one session, on that lane's branch. Those tickets go to `in_progress` with evidence `branch <lane>`, then to `review` with their commit once done, and the stage note reads `built: <lane> <ids> on <branch>; lanes proposed for the rest: …; waiting for your OK to start`. Not when the message asks for a whole-roadmap run: that gets the run plan and nothing else (section 12, items 1 and 3).
 - End with the Needs-you list and the question.
 
 ## 12. One Go for the whole roadmap
@@ -231,8 +233,8 @@ A `-p` or scheduled run, or the user said they are away and you have no session 
 The user answers everything once and says Go. Every remaining stage is then built by lane sessions, stage after stage, each stage branch cut from the tip of the one before. Nothing reaches the base branch until the user approves the merges at the end. Offer it when the user asks to run the whole roadmap or the rest of it, and at the end of setup after a new roadmap (`setup.md` section 7, "Next").
 
 1. **Host.**
-   - A whole run needs a session tool that starts sessions the user sees (the desktop app's `start_session`).
-   - With only a shell or an Agent tool: show the run plan, say a whole run needs the desktop app, and offer stage by stage (sections 5–6).
+   - A whole run needs a session tool that starts sessions the user sees (the desktop app's `start_session`). Codex has none.
+   - With only a shell or a subagent tool (Agent, or Codex's `spawn_agent`): show the run plan, say a whole run needs Claude Code's desktop app, and offer stage by stage (sections 5–6).
    - When nobody can answer (section 11): the run plan and its stage note (item 2, "Notes"), and nothing started.
 
 2. **The run plan.** One message; nothing starts.
@@ -254,10 +256,10 @@ The user answers everything once and says Go. Every remaining stage is then buil
    Rules:
    - **Re-plan:** re-plan every remaining stage now (sections 3–4), with the plan's How it runs as the default where it has one. Plan each stage as if the stages before it are finished and its gates are met, except the gates on the Held line. One row per stage. Every lane is a session, a one-chain stage and a wave-1 owner included. Session names follow section 6. A session in a later wave says what it waits for (`m1-c T-5, after m1-a`).
    - **"Before Go"** lists only run-wide items, checked now:
-     - the plan document committed on <base>, and the Parallel lanes section committed there or in `~/.claude/CLAUDE.md` (pre-flight 6, checked on <base>; the user adds and commits them);
+     - the plan document committed on <base>, and the Parallel lanes section committed there or in `~/.claude/CLAUDE.md` (in Codex, in `AGENTS.md` there or `~/.codex/AGENTS.md`; pre-flight 6, checked on <base>; the user adds and commits them);
      - every to-do gate the run needs, with its quiet check run now;
      - pre-flight 4;
-     - auto mode: "You're in auto mode; the sessions inherit it". Otherwise say that your merges and branch cuts will ask each time, since an allow rule for `git merge` cannot be limited to stage branches, and recommend auto mode (Shift+Tab) for an unattended run; list the lanes' own lines (pre-flight 7);
+     - auto mode: "You're in auto mode; the sessions inherit it". Otherwise say that your merges and branch cuts will ask each time, since an allow rule for `git merge` cannot be limited to stage branches, and recommend auto mode (Shift+Tab) for an unattended run; list the lanes' own lines (pre-flight 7). In Codex, the Auto preset still asks for each `.git` write: say the run will ask at each merge and branch cut;
      - usage.
 
      Pre-flight 1–3 and 5 are checked at each stage start.

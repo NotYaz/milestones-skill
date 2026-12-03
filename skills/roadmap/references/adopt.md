@@ -54,13 +54,13 @@ Things that commonly mislead:
 - **Tickets with no id in any commit.** Match by subject or by the files the ticket touches (`git log --oneline -- <path>`), and say in the `note` that the match is by content.
 - **A local main behind origin.** Run `git fetch` (ask first if the project's rules require it) or tell the user the statuses reflect the local branch.
 - **Monorepos.** Ticket ids usually still appear in commit subjects. Scope `git log` to a package path if the plan is per package.
-- **Worktrees.** Branches are shared between worktrees; the base branch is the same ref everywhere. The progress file is the main checkout's: write it there even from a worktree, at the absolute path the Roadmap tracking section names, or, when no file exists yet, at `$(git rev-parse --path-format=absolute --git-common-dir | sed 's#/\.git$##')/.claude/milestones.json`. An untracked copy in a worktree is flagged, not read.
+- **Worktrees.** Branches are shared between worktrees; the base branch is the same ref everywhere. The progress file is the main checkout's: write it there even from a worktree, at the absolute path the Roadmap tracking section names, or, without that section or when no file exists yet, at `$(git rev-parse --path-format=absolute --git-common-dir | sed 's#/\.git$##')/.claude/milestones.json`. An untracked copy in a worktree is flagged, not read.
 
 ## 4. Write the file
 
 - `version: 1`, `labels`, `source`, `current` = the first stage that is not done (or the one the user says).
 - `base` = the branch work lands on, always written out. Left to guessing, the pane uses origin's default branch, which in a clone or a fork can be a feature branch.
-- `checkpoint` = `git rev-parse --short HEAD`, so the pane can tell when it falls behind.
+- `checkpoint` = `git rev-parse --short HEAD`, so the pane, or `scripts/status.py`, can tell when it falls behind.
 - `updated` = today.
 - Where: the main checkout's `.claude/milestones.json`, also when you work in a git worktree (see "Worktrees" above).
 
@@ -76,3 +76,9 @@ Tell the user, briefly:
 ## 6. Setup
 
 Then run setup (`setup.md`) for the stages not done. End your report with its questions.
+
+Without the pane (`hosts.md`):
+- run `scripts/status.py` after setup's edits and include its status line and checks in your report; fix what it flags, or say why you left it;
+- suggest the AGENTS.md section in `hosts.md`, once, if the project has no AGENTS.md with a `## Roadmap tracking` heading (CLAUDE.md in Claude Code without the plugin's mod). The user adds and commits it; you never edit AGENTS.md or CLAUDE.md.
+
+Both come before setup's questions, which end the report.

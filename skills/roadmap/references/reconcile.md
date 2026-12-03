@@ -2,6 +2,8 @@
 
 A reconcile is easy when tickets simply merged. It gets hard when, between checkpoints, the plan itself moved, decisions were made, or the work ran ahead of the plan's own vocabulary. These are the cases that come up, and how to handle each.
 
+Without the pane, start with `scripts/status.py` (`hosts.md`): it counts the commits since the checkpoint, and its `Checks:` lists the cited SHAs git cannot find or that are not on the base branch, and stray copies of the file.
+
 ## Finding a ticket's commits precisely
 
 ```bash
@@ -45,7 +47,7 @@ If the plan requires something before merging (an independent review, a sign-off
 
 - **Lane branches.** For each running lane (a ticket whose evidence is `branch <lane>`), `git log --oneline <stage>..<lane>` shows its commits. They can support `in_progress` or `review`, never `done`. While lanes run, only their coordinator edits the file (`parallel.md`).
 - **Stacked stage branches** (a whole-roadmap run): a `review` ticket whose evidence has `merged into <stage branch> <sha>` is `done` once `git merge-base --is-ancestor <sha> <base>` passes. Cite the base commit that brought it, the first on the base branch's first-parent line that holds it: `git rev-list --first-parent --reverse <sha>..<base> | while read -r c; do git merge-base --is-ancestor <sha> "$c" && { git rev-parse --short "$c"; break; }; done`. This holds wherever `checkpoint` stands.
-- **Stray copies of the progress file.** An untracked `.claude/milestones.json` inside a worktree is read by nobody. Find them:
+- **Stray copies of the progress file.** An untracked `.claude/milestones.json` inside a worktree is read by nobody. The pane, or `scripts/status.py`, flags them under Checks. Find them:
 
   ```bash
   main=$(git rev-parse --path-format=absolute --git-common-dir | sed 's#/\.git$##')

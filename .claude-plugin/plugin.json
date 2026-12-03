@@ -1,12 +1,13 @@
 {
   "name": "milestones",
-  "version": "0.3.0",
-  "description": "A live pane of a project's milestones and tickets from .claude/milestones.json, with what waits on you, the branch, the last test run and the current plan step",
+  "version": "0.4.0",
+  "description": "Plan a project in stages and track it from git evidence in .claude/milestones.json: a live pane in Claude Code (milestones, tickets, what waits on you, the branch, the last test run, the current plan step), and the roadmap skill with its status script in Codex",
   "author": {
     "name": "Ivan Kozlov"
   },
   "homepage": "https://github.com/NotYaz/milestones-skill",
   "repository": "https://github.com/NotYaz/milestones-skill",
   "license": "MIT",
+  "keywords": ["roadmap", "milestones", "planning", "progress-tracking", "git", "parallel-lanes"],
   "types": "./types/index.d.ts"
 }

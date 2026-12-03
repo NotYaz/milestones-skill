@@ -1,15 +1,16 @@
 # milestones
 
-A Claude Code plugin that plans a project in stages and tracks it from git evidence, with a live pane beside the chat. It is a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) (a plugin that draws in Claude Code) plus the `milestones:roadmap` skill.
+A plugin for Claude Code and Codex that plans a project in stages and tracks it from git evidence. In Claude Code it draws a live pane beside the chat: it is a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) (a plugin that draws in Claude Code) plus the `milestones:roadmap` skill. In Codex the same skill works on its own, and a bundled script prints the pane's view as text.
 
 - **The plan stays yours.** Your plan document is never edited; `.claude/milestones.json` records progress only.
-- **Git is the referee.** A ticket is done when its change is on the base branch, and the pane checks every commit a done ticket cites (`✓` on main, `✓?` no evidence, `✓!` not on main). It also counts commits since the last reconcile.
+- **Git is the referee.** A ticket is done when its change is on the base branch, and the pane, or the script, checks every commit a done ticket cites (`✓` on main, `✓?` no evidence, `✓!` not on main). It also counts commits since the last reconcile.
 - **You see it live,** inside Claude Code: stages, tickets, gates, exit checks, the last test run and the step Claude is on.
 
 ## Requirements
 
 - Claude Code 2.1.287 or later in the terminal, the desktop app's Code tab (2.1.286+) or VS Code (extension 2.1.299+). Tested with 2.1.317.
-- `git`.
+- Or Codex with skills: the CLI, the IDE extension or the ChatGPT desktop app.
+- `git`, and Python 3.8 or later for the skill's status script.
 - No pane in `claude -p` or in desktop WSL/SSH sessions. If mods are turned off, only the skill loads.
 
 ## Install
@@ -25,7 +26,42 @@ Or from your shell: `claude plugin marketplace add NotYaz/milestones-skill && cl
 
 Then run `/reload-plugins` in any session that was already open. The pane opens beside the chat in any project that has `.claude/milestones.json`; the `milestones:roadmap` skill creates that file for you.
 
-**What it runs:** it reads `.claude/milestones.json` and runs only `git`, without taking the index lock. It makes no network requests. Its buttons and `/milestones init|reconcile|setup|lanes` type a prompt for you. `claude plugin validate .` lists its hooks and calls.
+**What it runs:** it reads `.claude/milestones.json` and runs only `git`, without taking the index lock. It makes no network requests. Its buttons and `/milestones init|reconcile|setup|lanes` type a prompt for you. `claude plugin validate .` lists its hooks and calls. The skill's status script is read-only too: it reads the file and runs read-only `git`.
+
+## Use it in Codex
+
+Install it as a plugin from your shell (or with `/plugins` in the TUI), then start a new session:
+
+```
+codex plugin marketplace add NotYaz/milestones-skill
+codex plugin add milestones@milestones-skill
+```
+
+`codex plugin marketplace upgrade` fetches new releases. Or link the skill folder where Codex finds skills:
+
+```
+git clone https://github.com/NotYaz/milestones-skill.git ~/milestones-skill
+mkdir -p ~/.agents/skills && ln -s ~/milestones-skill/skills/roadmap ~/.agents/skills/roadmap
+```
+
+Don't copy it over with `/import`: that rewrites "claude" to "Codex" in the skill, which breaks its `.claude/milestones.json` paths.
+
+Then add this section to the project's `AGENTS.md` (Codex reads it, not `CLAUDE.md`) and commit it. It stands in for the rule the mod adds in Claude Code; the skill suggests it once and never edits the file:
+
+```markdown
+## Roadmap tracking
+
+This project records the progress of its roadmap in `.claude/milestones.json`; its plan document stays untouched. A status moves only on git evidence (a merge for done). Use the `roadmap` skill whenever you start, finish or block a ticket, when a merge or a scope change happens, or when asked where things stand, and run its `scripts/status.py` to check the file against git.
+A `note` says where its stage or ticket stands now, in one line: replace it when that changes, never append. The commits keep the history.
+Gates the user owns are theirs: ask early for what a stage needs from outside the code, never ask for a secret's value, and check the gates holding a stage before starting it.
+In a git worktree the file is the main checkout's: never create `.claude/milestones.json` in a worktree, and a lane leaves the file to its coordinator.
+```
+
+- **What you get:** the whole method. Codex picks the skill from what you ask, or type `$roadmap`. `scripts/status.py` prints the pane as text: the status line, stages, tickets and notes, what waits on you, and the checks (`✓?`, `✓!`, `⟳`, `✎`). With the clone above, run it yourself from any folder in a repo: `python3 ~/milestones-skill/skills/roadmap/scripts/status.py`.
+- **What you don't:** no live pane, status line, `/milestones` commands or `[roadmap]` reminders: say "adopt this project", "reconcile", "set up" or "plan lanes" instead. No whole-roadmap run on one Go, since Codex has no tool that starts sessions in their own worktrees: lanes start from commands you run, one per lane, and stages go one at a time.
+- **The sandbox:** in the default Auto preset the network is off, so a check that needs it (`gh`, `fly`, `dig`) is recorded as not checked, not failed. To let such checks run, set `network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml` yourself. `.git` is read-only there, so each commit, merge, branch cut and `git worktree add` asks for your approval; `.claude/` is writable.
+
+**Without the pane in Claude Code too** (`claude -p`, desktop SSH or WSL sessions, mods turned off): the skill does the same as in Codex, with the same script.
 
 ## Uninstall
 
@@ -88,7 +124,7 @@ Claude Code treats `.claude/` as a protected folder, and allow rules do not chan
 
 ## The skill
 
-`skills/roadmap` (invoked as `milestones:roadmap`) teaches Claude the method in any project:
+`skills/roadmap` (invoked as `milestones:roadmap`, or `$roadmap` in Codex) teaches the agent the method in any project:
 - write a new roadmap (ordered stages with exit criteria, verify commands and gates);
 - adopt an existing project (map its plan, take each status from git evidence);
 - keep the file current, and reconcile it when it falls behind;
@@ -96,15 +132,15 @@ Claude Code treats `.claude/` as a protected folder, and allow rules do not chan
 - split a stage into lanes that parallel sessions build in git worktrees, with estimates for one session and for N (parallel lanes);
 - build every remaining stage on one Go, each stage branch cut from the one before, with the merges into main left to you at the end.
 
-It is in `SKILL.md`, with `references/` for the file format, adoption, reconciling after drift, new roadmaps, setup and parallel lanes. `evals/` holds twelve test cases in the `claude plugin eval` layout: adopting from git evidence, planning a new project, refusing to call unmerged work done, reconciling after drift, keeping a stage note to one line, asking the setup questions once when nobody answers, asking every question at once when asked to, keeping to ten questions otherwise, checking a stage's readiness before it starts, proposing lanes when nobody can answer, a lane recording what it needs and moving on, and a Go typed before any run plan, which gets the plan and starts nothing.
+It is in `SKILL.md`, with `references/` for the file format, adoption, reconciling after drift, new roadmaps, setup, parallel lanes and hosts without the pane, plus `scripts/status.py`. `evals/` holds thirteen test cases in the `claude plugin eval` layout: adopting from git evidence, planning a new project, refusing to call unmerged work done, reconciling after drift, keeping a stage note to one line, asking the setup questions once when nobody answers, asking every question at once when asked to, keeping to ten questions otherwise, checking a stage's readiness before it starts, proposing lanes when nobody can answer, a lane recording what it needs and moving on, a Go typed before any run plan, which gets the plan and starts nothing, and running the status script when there is no pane, which catches a done ticket whose commit is not on main.
 
 ## What the work needs from you
 
-Most waits on a project are not code: a decision nobody asked for, an account nobody opened, a key nobody put in place. Setup finds them when a roadmap is written or adopted, or on `/milestones setup`. Claude skips what the repo already answers, records every open need as a gate you own, then asks you once: at most ten questions a sitting, earliest stage first, each with choices and "decide later", or every stage's questions at once when you ask to settle everything now or to run the whole roadmap. Your answers go in the file, dated. Before a stage starts, Claude runs the quiet checks of the gates that hold it (`fly auth whoami`, `grep -q '^FLY_API_TOKEN=.' .env`) and tells you what is still yours. It never asks for a secret's value (secrets are recorded by name), never opens an account, accepts terms or signs in for you, and never edits your permission settings, hooks or CLAUDE.md: it prints the rule lines and says where you add them.
+Most waits on a project are not code: a decision nobody asked for, an account nobody opened, a key nobody put in place. Setup finds them when a roadmap is written or adopted, or on `/milestones setup`. Claude skips what the repo already answers, records every open need as a gate you own, then asks you once: at most ten questions a sitting, earliest stage first, each with choices and "decide later", or every stage's questions at once when you ask to settle everything now or to run the whole roadmap. Your answers go in the file, dated. Before a stage starts, Claude runs the quiet checks of the gates that hold it (`fly auth whoami`, `grep -q '^FLY_API_TOKEN=.' .env`) and tells you what is still yours. It never asks for a secret's value (secrets are recorded by name), never opens an account, accepts terms or signs in for you, and never edits your permission settings, hooks or CLAUDE.md (AGENTS.md in Codex): it prints the rule lines and says where you add them.
 
 ## Finishing sooner with parallel lanes
 
-`/milestones lanes`, or asking for the rest to go faster, gets a proposal for the current stage: lanes drawn from the plan's dependencies and the files each ticket touches, one owner lane for migrations and shared contracts, a merge order, and estimates for one session and for N lanes, as ranges from this repo's git history. It says where the work will wait for you and that parallel sessions share your usage limits, then asks one question. Nothing starts before your yes, and then only through a session tool you can see or commands you run. Lanes commit only as your CLAUDE.md allows. The coordinating session alone writes the progress file, and checks each lane's report against git.
+`/milestones lanes`, or asking for the rest to go faster, gets a proposal for the current stage: lanes drawn from the plan's dependencies and the files each ticket touches, one owner lane for migrations and shared contracts, a merge order, and estimates for one session and for N lanes, as ranges from this repo's git history. It says where the work will wait for you and that parallel sessions share your usage limits, then asks one question. Nothing starts before your yes, and then only through a session tool you can see or commands you run. Lanes commit only as your CLAUDE.md (AGENTS.md in Codex) allows. The coordinating session alone writes the progress file, and checks each lane's report against git.
 
 ## What it does
 
@@ -126,8 +162,9 @@ Git is read with `GIT_OPTIONAL_LOCKS=0`, so polling never takes the index lock.
 
 - `claude plugin validate .`
 - `claude plugin test .`
+- `python3 -m unittest discover -s tests -p 'test_*.py'` runs the status script's tests.
 - `npx -p typescript tsc -p .` (first run `claude --plugin-dir .` once in the clone, which writes the types to `.claude-plugin/types/`; git ignores them)
-- `claude plugin eval skills/roadmap --scaffold --trust-plugin --allow-tools Bash Write Edit` runs the skill's twelve test cases, each with and without the skill. Each run is a full Claude session on your own account, in don't-ask mode, and the cases' environment note assumes macOS with the Command Line Tools installed.
+- `claude plugin eval skills/roadmap --scaffold --trust-plugin --allow-tools Bash Write Edit` runs the skill's thirteen test cases, each with and without the skill. Each run is a full Claude session on your own account, in don't-ask mode, and the cases' environment note assumes macOS with the Command Line Tools installed.
 
 This repository is its own marketplace (`.claude-plugin/marketplace.json`, the plugin at its root). To work on it, disable the installed copy and run `claude --plugin-dir <path to the clone>`; Claude Code reloads the mod when its files change. Bump `version` in `.claude-plugin/plugin.json` with each release, or users keep the old copy.
 
